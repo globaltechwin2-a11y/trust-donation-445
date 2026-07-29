@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareKart - Crowdfunding & Donation Platform</title>
+    <style>
+        /* CSS RESET & VARS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #ff5722;
+            --primary-hover: #e64a19;
+            --dark: #1e293b;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-gray: #64748b;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: #334155;
+            padding-bottom: 50px;
+        }
+
+        /* NAVBAR */
+        header {
+            background-color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .logo span {
+            color: var(--dark);
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark);
+            text-decoration: none;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+            background-color: #fff3e0;
+        }
+
+        .btn-start-fund {
+            background-color: var(--primary);
+            color: white !important;
+            padding: 8px 18px;
+            border-radius: 20px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-start-fund:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* MAIN CONTAINER & SPA SECTIONS */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .page-view {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .page-view.active {
+            display: block;
+        }
+
+        /* HERO BANNER */
+        .hero-banner {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=80') center/cover;
+            height: 280px;
+            border-radius: 16px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero-banner h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* CATEGORIES TABS */
+        .categories {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .cat-chip {
+            padding: 8px 18px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .cat-chip.active, .cat-chip:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* CAMPAIGN CARDS GRID */
+        .section-title {
+            font-size: 1.6rem;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-img-wrap {
+            position: relative;
+            height: 200px;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .badge-tax {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #10b981;
+            color: white;
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .card-body {
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-tag {
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .card-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .raised-amount {
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .btn-donate {
+            width: 100%;
+            padding: 10px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: auto;
+        }
+
+        /* DETAIL PAGE SPECIFICS */
+        .detail-wrapper {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+        }
+
+        .detail-img {
+            width: 100%;
+            height: 380px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .donation-box {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            height: fit-content;
+        }
+
+        .amount-options {
+            display: flex;
+            gap: 10px;
+            margin: 1rem 0;
+        }
+
+        .amt-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            font-weight: 700;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .amt-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ANIMATION */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .detail-wrapper { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+        <nav>
+            <div class="logo" onclick="navigateTo('home-page')">Care<span>Kart</span></div>
+            <ul class="nav-menu">
+                <li><a class="nav-link active" id="nav-home" onclick="navigateTo('home-page')">Donate</a></li>
+                <li><a class="nav-link" id="nav-about" onclick="navigateTo('about-page')">About Us</a></li>
+                <li><a class="nav-link" id="nav-contact" onclick="navigateTo('contact-page')">Contact</a></li>
+                <li><button class="btn-start-fund" onclick="navigateTo('fundraiser-page')">Start Fundraiser</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <!-- 1. HOME / EXPLORE CAUSES PAGE -->
+        <div id="home-page" class="page-view active">
+            
+            <div class="hero-banner">
+                <h1>Support Verified Causes & NGOs</h1>
+                <p>Transparent crowdfunding for medical emergencies, flood relief, animal welfare & education.</p>
+            </div>
+
+            <div class="categories">
+                <button class="cat-chip active">All Causes</button>
+                <button class="cat-chip">🚨 Flood Relief</button>
+                <button class="cat-chip">🏥 Medical</button>
+                <button class="cat-chip">🎓 Children Education</button>
+                <button class="cat-chip">🐶 Animal Rescue</button>
+            </div>
+
+            <h2 class="section-title">Urgent Campaigns</h2>
+
+            <div class="cards-grid">
+
+                <!-- CARD 1 -->
+                <div class="card">
+                    <div class="card-img-wrap">
+                        <span class="badge-tax">80G Tax Benefit</span>
+                        <img class="card-img" src="https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=600&q=80" alt="Flood Relief">
+                    </div>
+                    <div class="card-body">
+                        <span class="card-tag">Disaster Relief</span>
+                        <h3 class="card-title">Assam & J&K Flood Crisis: Help Homeless Families With Food Kits</h3>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 75%;"></div></div>
+                        <div class="card-stats">
+                            <div><span class="raised-amount">₹27,08,048</span> raised</div>
+                            <div style="color:var(--text-gray);">1,377 Donors</div>
+                        </div>
+                        <button class="btn-donate" onclick="openCauseDetail('flood')">DONATE NOW</button>
+                    </div>
+                </div>
+
+                <!-- CARD 2 -->
+                <div class="card">
+                    <div class="card-img-wrap">
+                        <span class="badge-tax">80G Tax Benefit</span>
+                        <img class="card-img" src="https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=600&q=80" alt="Education">
+                    </div>
+                    <div class="card-body">
+                        <span class="card-tag">Education</span>
+                        <h3 class="card-title">Support School Books & Food For 500+ Underprivileged Children</h3>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 45%;"></div></div>
+                        <div class="card-stats">
+                            <div><span class="raised-amount">₹1,80,773</span> raised</div>
+                            <div style="color:var(--text-gray);">312 Donors</div>
+                        </div>
+                        <button class="btn-donate" onclick="openCauseDetail('education')">DONATE NOW</button>
+                    </div>
+                </div>
+
+                <!-- CARD 3 -->
+                <div class="card">
+                    <div class="card-img-wrap">
+                        <span class="badge-tax">80G Tax Benefit</span>
+                        <img class="card-img" src="https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?auto=format&fit=crop&w=600&q=80" alt="Medical Emergency">
+                    </div>
+                    <div class="card-body">
+                        <span class="card-tag">Urgent Medical</span>
+                        <h3 class="card-title">Emergency Surgery Required For 7-Year Old Battling Cancer</h3>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 85%;"></div></div>
+                        <div class="card-stats">
+                            <div><span class="raised-amount">₹7,72,813</span> raised</div>
+                            <div style="color:var(--text-gray);">840 Donors</div>
+                        </div>
+                        <button class="btn-donate" onclick="openCauseDetail('medical')">DONATE NOW</button>
+                    </div>
+                </div>
+
+                <!-- CARD 4 -->
+                <div class="card">
+                    <div class="card-img-wrap">
+                        <span class="badge-tax">80G Tax Benefit</span>
+                        <img class="card-img" src="https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=600&q=80" alt="Animal Rescue">
+                    </div>
+                    <div class="card-body">
+                        <span class="card-tag">Animal Welfare</span>
+                        <h3 class="card-title">Feed and Protect 1000+ Abandoned Stray Animals & Shelter Dogs</h3>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 60%;"></div></div>
+                        <div class="card-stats">
+                            <div><span class="raised-amount">₹5,26,627</span> raised</div>
+                            <div style="color:var(--text-gray);">520 Donors</div>
+                        </div>
+                        <button class="btn-donate" onclick="openCauseDetail('animal')">DONATE NOW</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 2. DYNAMIC CAUSE DETAIL PAGE (Navigated when clicking Donate) -->
+        <div id="detail-page" class="page-view">
+            <button onclick="navigateTo('home-page')" style="background:none; border:none; color:var(--primary); font-weight:700; cursor:pointer; margin-bottom:1rem;">← Back to All Causes</button>
+            
+            <div class="detail-wrapper">
+                <div>
+                    <h1 id="detail-title" style="font-size: 1.8rem; margin-bottom:1rem; color:var(--dark);">Cause Title Here</h1>
+                    <img id="detail-img" class="detail-img" src="" alt="Cause Detail">
+                    <h3 style="margin-bottom:0.5rem;">About this Campaign</h3>
+                    <p id="detail-desc" style="line-height:1.7; color:#475569;">Detailed cause story will be dynamically injected here via JavaScript when clicked.</p>
+                </div>
+
+                <div class="donation-box">
+                    <h3 style="margin-bottom:1rem;">Make a Difference</h3>
+                    <div class="progress-bar"><div id="detail-progress" class="progress-fill" style="width: 50%;"></div></div>
+                    <p style="margin-bottom:1rem; font-weight:700;" id="detail-raised">₹0 Raised</p>
+
+                    <label style="font-size:0.85rem; font-weight:600; color:var(--text-gray);">Select Amount (INR):</label>
+                    <div class="amount-options">
+                        <button class="amt-btn">₹500</button>
+                        <button class="amt-btn">₹1000</button>
+                        <button class="amt-btn">₹2500</button>
+                    </div>
+
+                    <input type="number" placeholder="Enter custom amount" style="width:100%; padding:10px; margin-bottom:1rem; border:1px solid #ccc; border-radius:4px;">
+                    <button class="btn-donate" onclick="alert('Thank you for your generous support!')">PROCEED TO DONATE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. START FUNDRAISER PAGE -->
+        <div id="fundraiser-page" class="page-view">
+            <div style="max-width: 600px; margin: 0 auto; background:white; padding:2rem; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
+                <h1 style="color:var(--dark); margin-bottom:1rem;">Start a Fundraiser (0% Platform Fee)</h1>
+                <p style="color:var(--text-gray); margin-bottom:1.5rem;">Raise funds for medical emergencies, local community needs, or NGO initiatives in 5 minutes.</p>
+                <form onsubmit="event.preventDefault(); alert('Fundraiser application submitted successfully!'); navigateTo('home-page');">
+                    <label style="display:block; margin-bottom:5px; font-weight:600;">Fundraiser Category</label>
+                    <select style="width:100%; padding:10px; margin-bottom:1rem; border:1px solid #ccc; border-radius:6px;">
+                        <option>Medical Emergency</option>
+                        <option>Disaster Relief</option>
+                        <option>Education / School</option>
+                        <option>Animal Rescue</option>
+                    </select>
+
+                    <label style="display:block; margin-bottom:5px; font-weight:600;">Target Amount Needed (₹)</label>
+                    <input type="number" placeholder="e.g. 500000" style="width:100%; padding:10px; margin-bottom:1rem; border:1px solid #ccc; border-radius:6px;" required>
+
+                    <label style="display:block; margin-bottom:5px; font-weight:600;">Campaign Title</label>
+                    <input type="text" placeholder="Short title for your cause" style="width:100%; padding:10px; margin-bottom:1rem; border:1px solid #ccc; border-radius:6px;" required>
+
+                    <button class="btn-donate" type="submit">SUBMIT FUNDRAISER</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 4. ABOUT PAGE -->
+        <div id="about-page" class="page-view">
+            <div style="background:white; padding:2.5rem; border-radius:12px;">
+                <h1>About CareKart</h1>
+                <p style="margin: 1rem 0; line-height:1.7;">CareKart is India's most trusted transparent crowdfunding platform. We connect generous donors directly with verified NGOs, medical emergency cases, and disaster relief programs.</p>
+                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80" style="width:100%; height:300px; object-fit:cover; border-radius:8px; margin: 1rem 0;">
+            </div>
+        </div>
+
+        <!-- 5. CONTACT PAGE -->
+        <div id="contact-page" class="page-view">
+            <div style="background:white; padding:2.5rem; border-radius:12px; max-width:600px; margin: 0 auto;">
+                <h1>Contact Support</h1>
+                <p style="margin-bottom:1.5rem; color:var(--text-gray);">24/7 Support line available for Donors & NGOs.</p>
+                <p><strong>Email:</strong> support@carekart.org</p>
+                <p><strong>Phone:</strong> +91 xxxxxxxxxx</p>
+                <p><strong>Address:</strong> Maduravayol Chennai/p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT NAVIGATION LOGIC -->
+    <script>
+        // Data Store for dynamic causes
+        const causeData = {
+            flood: {
+                title: "Assam & J&K Flood Crisis: Help Homeless Families With Food Kits",
+                img: "https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=1000&q=80",
+                desc: "Severe floods have affected over 6 Lakh people in Assam and J&K. Thousands of families have lost their shelter and essential rations. Donate essential ration kits, clean water, and hygiene supplies directly to ground team volunteers.",
+                raised: "₹27,08,048 Raised of ₹35,00,000 Goal",
+                percent: "75%"
+            },
+            education: {
+                title: "Support School Books & Food For 500+ Underprivileged Children",
+                img: "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=1000&q=80",
+                desc: "Education is the key to breaking poverty. Help us provide notebooks, school bags, uniforms, and mid-day nutritional meals to young children in rural Chhattisgarh.",
+                raised: "₹1,80,773 Raised of ₹4,00,000 Goal",
+                percent: "45%"
+            },
+            medical: {
+                title: "Emergency Surgery Required For 7-Year Old Battling Cancer",
+                img: "https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?auto=format&fit=crop&w=1000&q=80",
+                desc: "7-year-old Rahul requires urgent chemotherapy and surgery at AIIMS Hospital. His parents, who work as daily wage earners, cannot afford the high medical costs.",
+                raised: "₹7,72,813 Raised of ₹9,00,000 Goal",
+                percent: "85%"
+            },
+            animal: {
+                title: "Feed and Protect 1000+ Abandoned Stray Animals & Shelter Dogs",
+                img: "https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=1000&q=80",
+                desc: "Help animal shelters buy dog food, medical treatments, and rabies vaccinations for hundreds of injured and abandoned stray animals in Chennai & Thiruvallur.",
+                raised: "₹5,26,627 Raised of ₹8,00,000 Goal",
+                percent: "60%"
+            }
+        };
+
+        // Main Navigation Function
+        function navigateTo(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page-view');
+            pages.forEach(p => p.classList.remove('active'));
+
+            // Show selected page
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.classList.add('active');
+            }
+
+            // Update Nav link highlight
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+
+            if (pageId === 'home-page') document.getElementById('nav-home')?.classList.add('active');
+            if (pageId === 'about-page') document.getElementById('nav-about')?.classList.add('active');
+            if (pageId === 'contact-page') document.getElementById('nav-contact')?.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Open Cause Details Page with dynamic content
+        function openCauseDetail(key) {
+            const data = causeData[key];
+            if (data) {
+                document.getElementById('detail-title').innerText = data.title;
+                document.getElementById('detail-img').src = data.img;
+                document.getElementById('detail-desc').innerText = data.desc;
+                document.getElementById('detail-raised').innerText = data.raised;
+                document.getElementById('detail-progress').style.width = data.percent;
+                
+                navigateTo('detail-page');
+            }
+        }
+    </script>
+</body>
+</html>
